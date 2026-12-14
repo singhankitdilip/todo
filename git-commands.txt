@@ -1,0 +1,53 @@
+GIT COMMANDS
+============
+
+CREATE BRANCH
+-------------
+git branch your-branch-name               # create
+git checkout -b your-branch-name          # create + switch
+git switch -c your-branch-name            # create + switch (newer)
+
+CHECK BRANCHES
+--------------
+git branch                                # local branches
+git branch -a                             # local + remote
+git status                                # current branch
+
+SWITCH BRANCHES
+---------------
+git checkout your-branch-name             # switch
+git switch your-branch-name               # switch (newer)
+
+PUSH NEW BRANCH TO GITHUB (first time)
+--------------------------------------
+git push -u origin your-branch-name       # -u = --set-upstream: remembers the remote branch,
+                                          # so after this, plain `git push` / `git pull` work
+      
+PULL
+----
+git pull origin your-branch-name          # pull specific branch from remote
+git pull                                  # pull current branch from upstream
+
+COMMIT & PUSH
+-------------
+git add your-file                         # stage one file
+git commit -m "message"                   # commit staged
+git push origin your-branch-name          # push branch to remote
+git push                                  # push to upstream
+
+MERGE (merge your-branch-name INTO target-branch)
+-------------------------------------------------
+git checkout target-branch                # go to target branch (e.g. main/master)
+git merge your-branch-name                # merge your branch into target
+git push origin target-branch             # publish the merge
+
+DELETE BRANCHES
+---------------
+git branch -d your-branch-name            # delete local (safe, merged only)
+git branch -D your-branch-name            # delete local (force)
+git push origin --delete your-branch-name # delete remote
+
+HANDLE DIVERGENT PULL
+---------------------
+git config pull.rebase false              # merge strategy
+git pull origin your-branch-name
