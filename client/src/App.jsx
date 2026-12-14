@@ -1,39 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import List from "./components/List";
+import api from "./api/api";
 
 const App = () => {
   const [todos, setTodos] = useState([]);
   const [text, setText] = useState("");
 
-  const addTodo = (e) => {
+  useEffect(() => {
+    getTodos();
+  }, []);
+
+  const getTodos = async () => {
+    try {
+      const res = await api.get("/todos");
+      setTodos(res.data.todo);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const addTodo = async (e) => {
     e.preventDefault();
     if (text.trim() === "") return;
+      try {                                                                                               
+    const res = await api.post("/todos", { title: text.trim() });                                      
+    setTodos((prev) => [...prev, res.data]);              
+    setText("");                                                                                       
+   } catch (error) {                                                                                    
+    console.log(error.response?.data?.message || error.message);                                       
+  }
+}
 
-    const newTodo = {
-      id: Date.now(),
-      text: text,
-      completed: false,
-    };
-    setTodos([...todos, newTodo]);
-    setText("");
+  const toggleTodo = async (id) => {
+    const todo = todos.find((t) => t._id === id);
+    if (!todo) return;
+    try {
+      const res = await api.put(`/todos/${id}`, { completed: !todo.completed });
+      setTodos((prev) => prev.map((t) => (t._id === id ? res.data : t)));
+    } catch (error) {
+      console.log(error.response?.data?.message || error.message);
+    }
   };
 
-  const toggleTodo = (id) => {
-    setTodos(
-      todos.map((todo) => {
-        return todo.id === id ? { ...todo, completed: !todo.completed } : todo;
-      }),
-    );
+  const deleteTodo = async (id) => {
+    try {
+      await api.delete(`/todos/${id}`);
+      setTodos((prev) => prev.filter((todo) => todo._id !== id));
+    } catch (error) {
+      console.log(error.response?.data?.message || error.message);
+    }
   };
 
-  const deleteTodo = (id) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id));
-  };
-
-  const editTodo = (id, newText) => {
-    setTodos((prev) =>
-      prev.map((todo) => (todo.id === id ? { ...todo, text: newText } : todo)),
-    );
+  const editTodo = async (id, newText) => {
+    try {
+      const res = await api.put(`/todos/${id}`, { title: newText.trim() });
+      setTodos((prev) => prev.map((todo) => (todo._id === id ? res.data : todo)));
+    } catch (error) {
+      console.log(error.response?.data?.message || error.message);
+    }
   };
   return (
     <>
